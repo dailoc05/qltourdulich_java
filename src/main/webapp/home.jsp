@@ -7,6 +7,35 @@
 
 <!-- Hero Section - Slideshow -->
 <section class="hero-section" style="cursor: pointer;">
+    <c:set var="totalSlides" value="${not empty heroTours ? fn:length(heroTours) : 4}" />
+    <c:set var="animDuration" value="${totalSlides * 7}" />
+    <%
+        double duration = ((Number)pageContext.getAttribute("animDuration")).doubleValue();
+        String p1 = String.format(java.util.Locale.US, "%.1f", 140.0 / duration);
+        String p2 = String.format(java.util.Locale.US, "%.1f", 616.0 / duration);
+        String p3 = String.format(java.util.Locale.US, "%.1f", 756.0 / duration);
+        pageContext.setAttribute("p1", p1);
+        pageContext.setAttribute("p2", p2);
+        pageContext.setAttribute("p3", p3);
+    %>
+    <c:set var="dynamicCss">
+        @keyframes dynamicHeroSlide {
+            0%   { opacity: 0; transform: scale(1.08); }
+            ${p1}% { opacity: 1; transform: scale(1.04); }
+            ${p2}% { opacity: 1; transform: scale(1); }
+            ${p3}% { opacity: 0; transform: scale(0.98); }
+            100% { opacity: 0; transform: scale(0.98); }
+        }
+        .hero-slide {
+            animation-name: dynamicHeroSlide !important;
+            animation-duration: ${animDuration}s !important;
+            animation-timing-function: linear !important;
+            animation-iteration-count: infinite !important;
+        }
+    </c:set>
+    <style>
+        ${dynamicCss}
+    </style>
 
     <!-- Background Slides (clickable) -->
     <c:choose>
@@ -16,7 +45,7 @@
                 <c:if test="${not empty heroImgUrl and !fn:startsWith(heroImgUrl, 'http') and !fn:startsWith(heroImgUrl, '/')}">
                     <c:set var="heroImgUrl" value="${pageContext.request.contextPath}/assets/images/${heroImgUrl}" />
                 </c:if>
-                <a href="${pageContext.request.contextPath}/tours?keyword=${tour.diemDen}" class="hero-slide" style="background-image: url('${heroImgUrl}'); text-decoration:none; display:block; <c:if test="${status.index > 0}">animation-delay: ${status.index * 7}s;</c:if>"></a>
+                <a href="${pageContext.request.contextPath}/tours?keyword=${tour.diemDen}" class="hero-slide" style="background-image: url('${heroImgUrl}'); text-decoration:none; display:block; animation-delay: ${status.index * 7}s;"></a>
             </c:forEach>
         </c:when>
         <c:otherwise>
@@ -309,8 +338,12 @@
                             </div>
                             
                             <!-- Danh sách ngày khởi hành -->
-                            <div class="d-flex gap-2 overflow-auto schedule-list" style="scrollbar-width: none; -ms-overflow-style: none; margin-bottom: 0.5rem;">
-                                <style>.schedule-list::-webkit-scrollbar { display: none; }</style>
+                                <div class="d-flex gap-2 overflow-auto schedule-list" style="margin-bottom: 0.5rem;">
+                                    <style>
+                                        .schedule-list::-webkit-scrollbar { height: 4px; }
+                                        .schedule-list::-webkit-scrollbar-track { background: transparent; }
+                                        .schedule-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 10px; }
+                                    </style>
                                 <c:choose>
                                     <c:when test="${not empty tour.lichKhoiHanhs}">
                                         <c:forEach var="sch" items="${tour.lichKhoiHanhs}">

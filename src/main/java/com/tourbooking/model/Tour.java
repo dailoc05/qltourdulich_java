@@ -29,6 +29,7 @@ public class Tour {
     private int hangSaoKhachSan;
     private String loaiTour;
     private boolean hienThiHero;   // hiện trong slideshow trang chủ
+    private int thuTuHero;
     private boolean noiBat;         // hiện trong phần Tour Nổi Bật
     private Integer nguoiTaoId;
 
@@ -115,6 +116,8 @@ public class Tour {
 
     public boolean isHienThiHero() { return hienThiHero; }
     public void setHienThiHero(boolean hienThiHero) { this.hienThiHero = hienThiHero; }
+    public int getThuTuHero() { return thuTuHero; }
+    public void setThuTuHero(int thuTuHero) { this.thuTuHero = thuTuHero; }
 
     public boolean isNoiBat() { return noiBat; }
     public void setNoiBat(boolean noiBat) { this.noiBat = noiBat; }

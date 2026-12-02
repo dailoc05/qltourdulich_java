@@ -266,11 +266,17 @@
                     <h5 class="fw-bold mb-4" style="color: var(--primary);"><i class="fa-solid fa-desktop me-2"></i>Hiển thị Trang Chủ</h5>
                     <div class="row g-4 mb-5">
                         <div class="col-md-6">
-                            <div class="form-check form-switch fs-5 mb-2">
-                                <input class="form-check-input" type="checkbox" id="hienThiHero" name="hienThiHero" ${tour.hienThiHero ? 'checked' : ''}>
-                                <label class="form-check-label fw-bold" for="hienThiHero">Hiển thị trong Slideshow lớn (Hero)</label>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="form-check form-switch fs-5 flex-grow-1">
+                                    <input class="form-check-input" type="checkbox" id="hienThiHero" name="hienThiHero" ${tour.hienThiHero ? 'checked' : ''}>
+                                    <label class="form-check-label fw-bold" for="hienThiHero">Hiển thị Slideshow lớn (Hero)</label>
+                                </div>
+                                <div class="d-flex align-items-center" style="width: 150px;">
+                                    <label class="form-label mb-0 me-2 fw-bold text-nowrap">Thứ tự:</label>
+                                    <input type="number" class="form-control form-control-sm" name="thuTuHero" value="${not empty tour ? tour.thuTuHero : 0}" min="0">
+                                </div>
                             </div>
-                            <small class="text-muted ms-5 d-block">Hình ảnh của tour sẽ chạy ngẫu nhiên trên cùng trang chủ. Khuyên dùng với ảnh độ phân giải cao.</small>
+                            <small class="text-muted ms-5 d-block">Hình ảnh của tour sẽ chạy ngẫu nhiên trên cùng trang chủ. Khuyên dùng với ảnh độ phân giải cao. Thứ tự nhỏ hiển thị trước.</small>
                         </div>
                         <div class="col-md-6">
                             <div class="form-check form-switch fs-5 mb-2">

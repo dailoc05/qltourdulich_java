@@ -74,7 +74,7 @@
                     <td class="text-end" style="padding-right:1rem;">
                         <form action="${pageContext.request.contextPath}/admin/reviews" method="post" class="d-inline">
                             <input type="hidden" name="id" value="${r.id}">
-                            <input type="hidden" name="action" value="toggle">
+                            <input type="hidden" name="action" value="toggle_status">
                             <button type="submit" class="btn-action ${r.trangThai == 'HIEN' ? 'btn-action-warning' : 'btn-action-success'}" title="${r.trangThai == 'HIEN' ? 'Ẩn đánh giá' : 'Hiện đánh giá'}">
                                 <i class="fa-solid fa-${r.trangThai == 'HIEN' ? 'eye-slash' : 'eye'}"></i>
                                 ${r.trangThai == 'HIEN' ? 'Ẩn' : 'Hiện'}

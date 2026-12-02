@@ -23,7 +23,22 @@ public class UserDAO {
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     String storedHash = rs.getString("mat_khau");
-                    if (BCrypt.checkpw(password, storedHash)) {
+                    boolean passwordMatch = false;
+                    
+                    if (storedHash != null) {
+                        if (storedHash.startsWith("$2a$") || storedHash.startsWith("$2b$") || storedHash.startsWith("$2y$")) {
+                            try {
+                                passwordMatch = BCrypt.checkpw(password, storedHash);
+                            } catch (IllegalArgumentException e) {
+                                passwordMatch = false;
+                            }
+                        } else {
+                            // Fallback to plain text for old database entries
+                            passwordMatch = storedHash.equals(password);
+                        }
+                    }
+
+                    if (passwordMatch) {
                         user = new User();
                         user.setId(rs.getInt("id"));
                         user.setHoTen(rs.getString("ho_ten"));

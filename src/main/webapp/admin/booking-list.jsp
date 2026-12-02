@@ -85,31 +85,31 @@
         <tbody>
             <c:forEach var="b" items="${bookings}">
                 <tr>
-                    <td class="table-id">${b.maDonHang}</td>
+                    <td class="table-id" style="white-space:nowrap;">${b.maDonHang}</td>
                     <td>
-                        <div class="fw-bold" style="font-size:0.85rem;">${b.user.hoTen}</div>
+                        <div class="fw-bold" style="font-size:0.8rem;">${b.user.hoTen}</div>
                         <span class="table-sub"><i class="fa-solid fa-phone fa-sm"></i> ${b.user.soDienThoai}</span>
                     </td>
-                    <td style="font-size:0.84rem; max-width:180px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.tour.tenTour}</td>
-                    <td style="font-size:0.82rem;">${b.tour.ngayKhoiHanh}</td>
-                    <td><span class="status-badge status-badge-primary">${b.soLuongNguoi} người</span></td>
-                    <td class="table-price">
+                    <td style="font-size:0.8rem; max-width:140px; word-wrap: break-word;">${b.tour.tenTour}</td>
+                    <td style="font-size:0.8rem; white-space:nowrap;">${b.tour.ngayKhoiHanh}</td>
+                    <td style="white-space:nowrap;"><span class="status-badge status-badge-primary">${b.soLuongNguoi} người</span></td>
+                    <td class="table-price" style="white-space:nowrap; font-size:0.85rem;">
                         <fmt:formatNumber value="${b.tongTien}" type="currency" currencySymbol="₫" maxFractionDigits="0" />
                     </td>
-                    <td>
+                    <td style="white-space:nowrap;">
                         <c:choose>
                             <c:when test="${not empty assignableStaff}">
                                 <form action="${pageContext.request.contextPath}/admin/bookings" method="post" style="display:flex; gap:0.2rem; align-items:center;">
                                     <input type="hidden" name="action" value="assign_booking">
                                     <input type="hidden" name="bookingId" value="${b.id}">
-                                    <select name="assigneeId" class="form-select form-select-sm" style="min-width:100px; font-size:0.8rem;" ${sessionScope.user.vaiTro == 'GIAM_DOC' ? 'disabled' : ''}>
+                                    <select name="assigneeId" class="form-select form-select-sm px-2" style="max-width:90px; font-size:0.75rem;" ${sessionScope.user.vaiTro == 'GIAM_DOC' ? 'disabled' : ''}>
                                         <option value="-1">Chưa giao</option>
                                         <c:forEach var="nv" items="${assignableStaff}">
                                             <option value="${nv.id}" ${b.nguoiXuLyId == nv.id ? 'selected' : ''}>${nv.hoTen}</option>
                                         </c:forEach>
                                     </select>
                                     <c:if test="${sessionScope.user.vaiTro != 'GIAM_DOC'}">
-                                        <button type="submit" class="btn-action btn-action-edit" title="Phân công" style="padding:0.2rem 0.4rem;"><i class="fa-solid fa-check"></i></button>
+                                        <button type="submit" class="btn-action btn-action-edit" title="Phân công" style="padding:0.15rem 0.3rem;"><i class="fa-solid fa-check"></i></button>
                                     </c:if>
                                 </form>
                             </c:when>
@@ -118,26 +118,26 @@
                             </c:otherwise>
                         </c:choose>
                     </td>
-                    <td>
+                    <td style="white-space:nowrap;">
                         <c:choose>
-                            <c:when test="${b.trangThai == 'CHO_XAC_NHAN'}"><span class="status-badge status-badge-warning"><i class="fa-solid fa-clock"></i> Chờ thanh toán</span></c:when>
-                            <c:when test="${b.trangThai == 'DA_THANH_TOAN'}"><span class="status-badge" style="background-color: #e0f2fe; color: #0284c7;"><i class="fa-solid fa-money-check-dollar"></i> Đã TT (Chờ XN)</span></c:when>
-                            <c:when test="${b.trangThai == 'DA_XAC_NHAN'}"><span class="status-badge status-badge-success"><i class="fa-solid fa-check"></i> Đặt tour thành công</span></c:when>
+                            <c:when test="${b.trangThai == 'CHO_XAC_NHAN'}"><span class="status-badge status-badge-warning"><i class="fa-solid fa-clock"></i> Chờ TT</span></c:when>
+                            <c:when test="${b.trangThai == 'DA_THANH_TOAN'}"><span class="status-badge" style="background-color: #e0f2fe; color: #0284c7;"><i class="fa-solid fa-money-check-dollar"></i> Đã TT</span></c:when>
+                            <c:when test="${b.trangThai == 'DA_XAC_NHAN'}"><span class="status-badge status-badge-success"><i class="fa-solid fa-check"></i> Thành công</span></c:when>
                             <c:when test="${b.trangThai == 'HOAN_THANH'}"><span class="status-badge status-badge-primary"><i class="fa-solid fa-flag-checkered"></i> Hoàn thành</span></c:when>
-                            <c:when test="${b.trangThai == 'YEU_CAU_HUY'}"><span class="status-badge status-badge-danger"><i class="fa-solid fa-xmark"></i> Yêu cầu hủy</span></c:when>
+                            <c:when test="${b.trangThai == 'YEU_CAU_HUY'}"><span class="status-badge status-badge-danger"><i class="fa-solid fa-xmark"></i> YC Hủy</span></c:when>
                             <c:when test="${b.trangThai == 'DA_HUY'}"><span class="status-badge status-badge-gray"><i class="fa-solid fa-ban"></i> Đã hủy</span></c:when>
-                            <c:when test="${b.trangThai == 'DA_HOAN_TIEN'}"><span class="status-badge status-badge-info"><i class="fa-solid fa-money-bill-transfer"></i> Đã hoàn tiền</span></c:when>
+                            <c:when test="${b.trangThai == 'DA_HOAN_TIEN'}"><span class="status-badge status-badge-info"><i class="fa-solid fa-money-bill-transfer"></i> Hoàn tiền</span></c:when>
                             <c:otherwise><span class="status-badge status-badge-gray">${b.trangThai}</span></c:otherwise>
                         </c:choose>
                     </td>
-                    <td class="text-end" style="padding-right:1rem;">
+                    <td class="text-end" style="padding-right:1rem; white-space:nowrap;">
                         <!-- form action/name/method kept exactly -->
                         <form action="${pageContext.request.contextPath}/admin/bookings" method="post" class="d-inline">
                             <input type="hidden" name="action" value="update_status">
                             <input type="hidden" name="bookingId" value="${b.id}">
-                            <select name="status" class="form-select form-select-sm d-inline-block" style="width:auto; font-size:0.8rem;" onchange="this.form.submit()" ${sessionScope.user.vaiTro == 'GIAM_DOC' ? 'disabled' : ''}>
-                                <option value="CHO_XAC_NHAN" ${b.trangThai == 'CHO_XAC_NHAN' ? 'selected' : ''}>Chờ thanh toán</option>
-                                <option value="DA_THANH_TOAN" ${b.trangThai == 'DA_THANH_TOAN' ? 'selected' : ''}>Đã TT (Chờ XN)</option>
+                            <select name="status" class="form-select form-select-sm d-inline-block px-1" style="width:85px; font-size:0.75rem;" onchange="this.form.submit()" ${sessionScope.user.vaiTro == 'GIAM_DOC' ? 'disabled' : ''}>
+                                <option value="CHO_XAC_NHAN" ${b.trangThai == 'CHO_XAC_NHAN' ? 'selected' : ''}>Chờ TT</option>
+                                <option value="DA_THANH_TOAN" ${b.trangThai == 'DA_THANH_TOAN' ? 'selected' : ''}>Đã TT</option>
                                 <option value="DA_XAC_NHAN" ${b.trangThai == 'DA_XAC_NHAN' ? 'selected' : ''}>Xác nhận</option>
                                 <option value="HOAN_THANH" ${b.trangThai == 'HOAN_THANH' ? 'selected' : ''}>Hoàn thành</option>
                                 <option value="DA_HUY" ${b.trangThai == 'DA_HUY' ? 'selected' : ''}>Hủy</option>

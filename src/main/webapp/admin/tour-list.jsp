@@ -95,7 +95,19 @@
             <c:forEach var="t" items="${tours}">
                 <tr>
                     <td class="table-id">${t.maTour}</td>
-                    <td class="table-name">${t.tenTour}</td>
+                    <td class="table-name">
+                        ${t.tenTour}
+                        <c:if test="${t.hienThiHero}">
+                            <span class="badge bg-primary ms-2" style="font-size: 0.7rem; font-weight: 500;">
+                                <i class="fa-solid fa-desktop me-1"></i> Hero (${t.thuTuHero})
+                            </span>
+                        </c:if>
+                        <c:if test="${t.noiBat}">
+                            <span class="badge bg-warning text-dark ms-1" style="font-size: 0.7rem; font-weight: 500;">
+                                <i class="fa-solid fa-star"></i> Nổi Bật
+                            </span>
+                        </c:if>
+                    </td>
                     <td style="font-size:0.84rem;">${t.ngayKhoiHanh}</td>
                     <td class="table-price">
                         <fmt:formatNumber value="${t.giaTour}" type="currency" currencySymbol="" maxFractionDigits="0" />₫

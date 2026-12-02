@@ -17,7 +17,7 @@ function submitFilter() {
         <div class="row g-4">
             <!-- SIDEBAR BỘ LỌC -->
             <div class="col-lg-3">
-                <div class="card border-0 shadow-sm rounded-4" style="position: sticky; top: 80px;">
+                <div class="card border-0 shadow-sm rounded-4" style="position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow-y: auto; scrollbar-width: thin;">
                     <div class="card-body p-3">
                         <div class="d-flex justify-content-between align-items-center mb-3">
                             <h6 class="fw-bold mb-0 text-primary">
@@ -214,8 +214,12 @@ function submitFilter() {
                                             </div>
                                             
                                             <!-- Danh sách ngày khởi hành -->
-                                            <div class="d-flex gap-2 overflow-auto schedule-list" style="scrollbar-width: none; -ms-overflow-style: none; margin-bottom: 0.5rem;">
-                                                <style>.schedule-list::-webkit-scrollbar { display: none; }</style>
+                                            <div class="d-flex gap-2 overflow-auto schedule-list" style="margin-bottom: 0.5rem;">
+                                                <style>
+                                                    .schedule-list::-webkit-scrollbar { height: 4px; }
+                                                    .schedule-list::-webkit-scrollbar-track { background: transparent; }
+                                                    .schedule-list::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 10px; }
+                                                </style>
                                                 <c:choose>
                                                     <c:when test="${not empty tour.lichKhoiHanhs}">
                                                         <c:forEach var="sch" items="${tour.lichKhoiHanhs}">

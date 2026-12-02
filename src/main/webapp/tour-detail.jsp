@@ -95,7 +95,9 @@
     overflow-x: auto;
     scrollbar-width: none;
 }
-.tg-thumbs-wrap::-webkit-scrollbar { display: none; }
+.tg-thumbs-wrap::-webkit-scrollbar { height: 6px; }
+.tg-thumbs-wrap::-webkit-scrollbar-track { background: transparent; }
+.tg-thumbs-wrap::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 10px; }
 .tg-thumbs {
     display: flex;
     gap: 12px;
@@ -674,30 +676,25 @@
                     <!-- Tab Lịch trình -->
                     <div class="tab-pane fade show active" id="itinerary" role="tabpanel" aria-labelledby="itinerary-tab">
                         <c:if test="${not empty itineraries}">
-                            <div class="accordion accordion-flush bg-white rounded-4 shadow-sm border border-light" id="itineraryAccordion">
+                            <div class="bg-white rounded-4 shadow-sm border border-light overflow-hidden">
                                 <c:forEach var="it" items="${itineraries}" varStatus="loop">
-                                    <div class="accordion-item border-0 ${!loop.last ? 'border-bottom' : ''}">
-                                        <h2 class="accordion-header" id="heading${loop.index}">
-                                            <button class="accordion-button ${loop.index != 0 ? 'collapsed' : ''} fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#collapse${loop.index}" aria-expanded="${loop.index == 0 ? 'true' : 'false'}" aria-controls="collapse${loop.index}" style="font-size: 1.05rem; color: #1e293b; background-color: transparent; box-shadow: none;">
-                                                <div class="d-flex align-items-center w-100 me-3">
-                                                    <div class="me-3 text-primary d-flex align-items-center justify-content-center rounded-circle" style="width: 40px; height: 40px; background-color: #e0f2fe;">
-                                                        Ngày ${it.ngayThu}
-                                                    </div>
-                                                    <div class="flex-grow-1">
-                                                        <div class="mb-1">${it.tieuDe}</div>
-                                                        <div class="text-muted fw-normal" style="font-size: 0.85rem;"><i class="fa-solid fa-utensils me-1"></i>${not empty it.buaAn ? it.buaAn : 'Theo thực tế'}</div>
-                                                    </div>
-                                                </div>
-                                            </button>
-                                        </h2>
-                                        <div id="collapse${loop.index}" class="accordion-collapse collapse ${loop.index == 0 ? 'show' : ''}" aria-labelledby="heading${loop.index}" data-bs-parent="#itineraryAccordion">
-                                            <div class="accordion-body text-dark" style="font-size: 0.95rem; line-height: 1.7; padding-left: 4.5rem; padding-right: 1.5rem;">
-                                                <c:if test="${not empty it.hinhAnh}">
-                                                    <div class="mb-3">
-                                                        <img src="${it.hinhAnh.startsWith('http') || it.hinhAnh.startsWith('/') ? it.hinhAnh : pageContext.request.contextPath.concat('/assets/images/').concat(it.hinhAnh)}" alt="${it.tieuDe}" class="img-fluid rounded-3 shadow-sm" style="max-height: 250px; width: auto; object-fit: cover;">
-                                                    </div>
+                                    <div class="p-3 cursor-pointer transition-all ${!loop.last ? 'border-bottom' : ''}" 
+                                         data-bs-toggle="modal" data-bs-target="#itineraryModal" onclick="scrollToModalDay(${loop.index})"
+                                         onmouseover="this.style.backgroundColor='#f8fafc'" onmouseout="this.style.backgroundColor='transparent'">
+                                        <div class="d-flex align-items-center w-100">
+                                            <div class="me-3 text-primary d-flex align-items-center justify-content-center rounded-pill flex-shrink-0 fw-bold" style="background-color: #e0f2fe; padding: 6px 14px; white-space: nowrap;">
+                                                Ngày ${it.ngayThu}
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <c:set var="cleanTitle" value="${it.tieuDe}" />
+                                                <c:if test="${fn:contains(cleanTitle, ': ')}">
+                                                    <c:set var="cleanTitle" value="${fn:substringAfter(cleanTitle, ': ')}" />
                                                 </c:if>
-                                                ${it.noiDung}
+                                                <div class="mb-1 fw-bold" style="font-size: 1.05rem; color: #1e293b;">${cleanTitle}</div>
+                                                <div class="text-muted fw-normal" style="font-size: 0.85rem;"><i class="fa-solid fa-utensils me-1"></i>${not empty it.buaAn ? it.buaAn : 'Theo thực tế'}</div>
+                                            </div>
+                                            <div class="text-muted ms-3">
+                                                <i class="fa-solid fa-chevron-right"></i>
                                             </div>
                                         </div>
                                     </div>
@@ -745,7 +742,7 @@
 
             <!-- PHẢI: Sticky Sidebar Đặt Tour -->
             <div class="col-lg-4">
-                <div class="position-sticky bg-light p-4 rounded-4 shadow-sm border" style="top: 20px;">
+                <div class="position-sticky bg-light p-4 rounded-4 shadow-sm border" style="top: 80px; max-height: calc(100vh - 100px); overflow-y: auto; scrollbar-width: thin;">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div>
                             <span class="text-muted small">Giá:</span>
@@ -1466,8 +1463,17 @@
         tgSlides[index].classList.add('active');
         if (tgThumbs[index]) {
             tgThumbs[index].classList.add('active');
-            // Scroll thumbnail into view
-            tgThumbs[index].scrollIntoView({behavior: "smooth", block: "nearest", inline: "center"});
+            // Scroll horizontally without jumping the page vertically
+            const wrap = document.querySelector('.tg-thumbs-wrap');
+            if (wrap) {
+                const thumb = tgThumbs[index];
+                const thumbCenter = thumb.offsetLeft + thumb.offsetWidth / 2;
+                const wrapCenter = wrap.offsetWidth / 2;
+                wrap.scrollTo({
+                    left: thumbCenter - wrapCenter,
+                    behavior: 'smooth'
+                });
+            }
         }
         
         const counter = document.getElementById('tgCurrentIdx');
@@ -1571,5 +1577,64 @@
             curSpan.innerText = realIdx;
         }
     }
+    
+    function scrollToModalDay(index) {
+        setTimeout(() => {
+            const modalBody = document.getElementById('itineraryModalBody');
+            const targetElement = document.getElementById('modalDay' + index);
+            if (modalBody && targetElement) {
+                targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }, 300); // Đợi modal mở xong (300ms transition)
+    }
 </script>
+
+<!-- Itinerary Modal -->
+<div class="modal fade" id="itineraryModal" tabindex="-1" aria-labelledby="itineraryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-bottom bg-light rounded-top-4 py-3">
+                <h5 class="modal-title fw-bold text-primary mb-0" id="itineraryModalLabel">
+                    <i class="fa-solid fa-map-location-dot me-2"></i>Chi tiết lịch trình
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" id="itineraryModalBody" style="background-color: #f1f5f9;">
+                <c:if test="${not empty itineraries}">
+                    <div class="d-flex flex-column">
+                        <c:forEach var="it" items="${itineraries}" varStatus="loop">
+                            <div class="p-4 bg-white mb-2" id="modalDay${loop.index}">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="me-3 text-primary d-flex align-items-center justify-content-center rounded-pill flex-shrink-0 fw-bold shadow-sm" style="background-color: #e0f2fe; padding: 8px 16px;">
+                                        Ngày ${it.ngayThu}
+                                    </div>
+                                    <c:set var="cleanTitleModal" value="${it.tieuDe}" />
+                                    <c:if test="${fn:contains(cleanTitleModal, ': ')}">
+                                        <c:set var="cleanTitleModal" value="${fn:substringAfter(cleanTitleModal, ': ')}" />
+                                    </c:if>
+                                    <h5 class="fw-bold mb-0 text-dark" style="line-height: 1.4;">${cleanTitleModal}</h5>
+                                </div>
+                                <div class="mb-3 text-muted small fw-medium">
+                                    <i class="fa-solid fa-utensils me-1 text-warning"></i> Bữa ăn: ${not empty it.buaAn ? it.buaAn : 'Theo thực tế'}
+                                </div>
+                                <div class="text-dark" style="font-size: 0.95rem; line-height: 1.8;">
+                                    <c:if test="${not empty it.hinhAnh}">
+                                        <div class="mb-4 text-center">
+                                            <img src="${it.hinhAnh.startsWith('http') || it.hinhAnh.startsWith('/') ? it.hinhAnh : pageContext.request.contextPath.concat('/assets/images/').concat(it.hinhAnh)}" alt="${it.tieuDe}" class="img-fluid rounded-4 shadow-sm" style="max-height: 400px; width: 100%; object-fit: cover;">
+                                        </div>
+                                    </c:if>
+                                    ${it.noiDung}
+                                </div>
+                            </div>
+                        </c:forEach>
+                    </div>
+                </c:if>
+            </div>
+            <div class="modal-footer border-top bg-light rounded-bottom-4">
+                <button type="button" class="btn btn-secondary rounded-pill px-4 fw-bold" data-bs-dismiss="modal">Đóng</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <jsp:include page="/includes/footer.jsp" />

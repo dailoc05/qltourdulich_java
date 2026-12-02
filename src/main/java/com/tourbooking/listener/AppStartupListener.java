@@ -32,6 +32,8 @@ public class AppStartupListener implements ServletContextListener {
             }
             
             if (!exists) {
+                System.out.println("Skipping sample data insertion because it was disabled.");
+                /*
                 System.out.println("Inserting sample data...");
                 String[] tours = {
                     "INSERT IGNORE INTO Tour (ma_tour, ten_tour, diem_den, mo_ta, gia_tour, so_ngay, tong_so_cho, so_cho_con_lai, ngay_khoi_hanh, hinh_anh, trang_thai) VALUES ('TOUR03', 'Săn mây Tà Xùa', 'Sơn La', 'Trải nghiệm săn mây hùng vĩ...', 2500000, 2, 16, 16, DATE_ADD(CURDATE(), INTERVAL 5 DAY), 'taxua.jpg', 'MO_BAN')",
@@ -53,6 +55,7 @@ public class AppStartupListener implements ServletContextListener {
                     try (PreparedStatement ps = conn.prepareStatement(sql)) { ps.executeUpdate(); }
                 }
                 System.out.println("Inserted sample data successfully.");
+                */
             } else {
                 System.out.println("Sample data already exists.");
             }

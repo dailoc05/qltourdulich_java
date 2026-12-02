@@ -49,7 +49,7 @@ public class TourDAO {
     public List<Tour> getFeaturedTours(int limit) {
         List<Tour> tours = new ArrayList<>();
         // Ưu tiên tour có noi_bat = 1, fallback lấy tour mới nhất
-        String sql = "SELECT * FROM Tour WHERE trang_thai = 'MO_BAN' ORDER BY noi_bat DESC, ngay_tao DESC LIMIT ?";
+        String sql = "SELECT t1.* FROM Tour t1 INNER JOIN (SELECT MIN(id) as id FROM Tour WHERE trang_thai = 'MO_BAN' GROUP BY ma_tour) t2 ON t1.id = t2.id ORDER BY t1.noi_bat DESC, t1.ngay_tao DESC LIMIT ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, limit);
@@ -123,7 +123,7 @@ public class TourDAO {
 
     public List<Tour> getHeroTours() {
         List<Tour> tours = new ArrayList<>();
-        String sql = "SELECT * FROM Tour WHERE trang_thai = 'MO_BAN' AND hien_thi_hero = 1 ORDER BY ngay_tao DESC LIMIT 6";
+        String sql = "SELECT t1.* FROM Tour t1 INNER JOIN (SELECT MIN(id) as id FROM Tour WHERE trang_thai = 'MO_BAN' AND hien_thi_hero = 1 GROUP BY ma_tour) t2 ON t1.id = t2.id ORDER BY t1.thu_tu_hero ASC, t1.ngay_tao DESC LIMIT 6";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -255,7 +255,7 @@ public class TourDAO {
     }
 
     public boolean addTour(Tour tour) {
-        String sql = "INSERT INTO Tour (ma_tour, ten_tour, diem_den, mo_ta, gia_tour, so_ngay, tong_so_cho, so_cho_con_lai, ngay_khoi_hanh, hinh_anh, dich_vu_bao_gom, dich_vu_khong_bao_gom, phu_thu, chinh_sach_huy, thu_vien_media, phuong_tien, hang_sao_khach_san, loai_tour, hien_thi_hero, noi_bat, diem_khoi_hanh, dia_diem_tap_trung, thong_tin_khach_san, cb_di_ma, cb_di_gio_di, cb_di_gio_den, cb_ve_ma, cb_ve_gio_di, cb_ve_gio_den, gia_tre_em, gia_em_be, phu_thu_phong_don, gia_giam, nguoi_tao_id, so_dem, han_chot_dat_ve, chinh_sach_tre_em, lich_trinh_tom_tat, trang_thai) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Tour (ma_tour, ten_tour, diem_den, mo_ta, gia_tour, so_ngay, tong_so_cho, so_cho_con_lai, ngay_khoi_hanh, hinh_anh, dich_vu_bao_gom, dich_vu_khong_bao_gom, phu_thu, chinh_sach_huy, thu_vien_media, phuong_tien, hang_sao_khach_san, loai_tour, hien_thi_hero, thu_tu_hero, noi_bat, diem_khoi_hanh, dia_diem_tap_trung, thong_tin_khach_san, cb_di_ma, cb_di_gio_di, cb_di_gio_den, cb_ve_ma, cb_ve_gio_di, cb_ve_gio_den, gia_tre_em, gia_em_be, phu_thu_phong_don, gia_giam, nguoi_tao_id, so_dem, han_chot_dat_ve, chinh_sach_tre_em, lich_trinh_tom_tat, trang_thai) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, java.sql.Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, tour.getMaTour());
@@ -277,30 +277,31 @@ public class TourDAO {
             ps.setInt(17, tour.getHangSaoKhachSan());
             ps.setString(18, tour.getLoaiTour());
             ps.setBoolean(19, tour.isHienThiHero());
-            ps.setBoolean(20, tour.isNoiBat());
-            ps.setString(21, tour.getDiemKhoiHanh());
-            ps.setString(22, tour.getDiaDiemTapTrung());
-            ps.setString(23, tour.getThongTinKhachSan());
-            ps.setString(24, tour.getCbDiMa());
-            ps.setString(25, tour.getCbDiGioDi());
-            ps.setString(26, tour.getCbDiGioDen());
-            ps.setString(27, tour.getCbVeMa());
-            ps.setString(28, tour.getCbVeGioDi());
-            ps.setString(29, tour.getCbVeGioDen());
-            ps.setBigDecimal(30, tour.getGiaTreEm() != null ? tour.getGiaTreEm() : java.math.BigDecimal.ZERO);
-            ps.setBigDecimal(31, tour.getGiaEmBe() != null ? tour.getGiaEmBe() : java.math.BigDecimal.ZERO);
-            ps.setBigDecimal(32, tour.getPhuThuPhongDon() != null ? tour.getPhuThuPhongDon() : java.math.BigDecimal.ZERO);
-            ps.setBigDecimal(33, tour.getGiaGiam());
+            ps.setInt(20, tour.getThuTuHero());
+            ps.setBoolean(21, tour.isNoiBat());
+            ps.setString(22, tour.getDiemKhoiHanh());
+            ps.setString(23, tour.getDiaDiemTapTrung());
+            ps.setString(24, tour.getThongTinKhachSan());
+            ps.setString(25, tour.getCbDiMa());
+            ps.setString(26, tour.getCbDiGioDi());
+            ps.setString(27, tour.getCbDiGioDen());
+            ps.setString(28, tour.getCbVeMa());
+            ps.setString(29, tour.getCbVeGioDi());
+            ps.setString(30, tour.getCbVeGioDen());
+            ps.setBigDecimal(31, tour.getGiaTreEm() != null ? tour.getGiaTreEm() : java.math.BigDecimal.ZERO);
+            ps.setBigDecimal(32, tour.getGiaEmBe() != null ? tour.getGiaEmBe() : java.math.BigDecimal.ZERO);
+            ps.setBigDecimal(33, tour.getPhuThuPhongDon() != null ? tour.getPhuThuPhongDon() : java.math.BigDecimal.ZERO);
+            ps.setBigDecimal(34, tour.getGiaGiam());
             if (tour.getNguoiTaoId() != null) {
-                ps.setInt(34, tour.getNguoiTaoId());
+                ps.setInt(35, tour.getNguoiTaoId());
             } else {
-                ps.setNull(34, java.sql.Types.INTEGER);
+                ps.setNull(35, java.sql.Types.INTEGER);
             }
-            ps.setInt(35, tour.getSoDem());
-            ps.setTimestamp(36, tour.getHanChotDatVe());
-            ps.setString(37, tour.getChinhSachTreEm());
-            ps.setString(38, tour.getLichTrinhTomTat());
-            ps.setString(39, tour.getTrangThai() != null ? tour.getTrangThai() : "NHAP");
+            ps.setInt(36, tour.getSoDem());
+            ps.setTimestamp(37, tour.getHanChotDatVe());
+            ps.setString(38, tour.getChinhSachTreEm());
+            ps.setString(39, tour.getLichTrinhTomTat());
+            ps.setString(40, tour.getTrangThai() != null ? tour.getTrangThai() : "NHAP");
             int affectedRows = ps.executeUpdate();
             if (affectedRows > 0) {
                 try (java.sql.ResultSet generatedKeys = ps.getGeneratedKeys()) {
@@ -316,7 +317,7 @@ public class TourDAO {
     }
 
     public boolean updateTour(Tour tour) {
-        String sql = "UPDATE Tour SET ten_tour=?, diem_den=?, mo_ta=?, gia_tour=?, so_ngay=?, ngay_khoi_hanh=?, trang_thai=?, dich_vu_bao_gom=?, dich_vu_khong_bao_gom=?, phu_thu=?, chinh_sach_huy=?, thu_vien_media=?, phuong_tien=?, hang_sao_khach_san=?, loai_tour=?, hien_thi_hero=?, noi_bat=?, diem_khoi_hanh=?, dia_diem_tap_trung=?, thong_tin_khach_san=?, cb_di_ma=?, cb_di_gio_di=?, cb_di_gio_den=?, cb_ve_ma=?, cb_ve_gio_di=?, cb_ve_gio_den=?, gia_tre_em=?, gia_em_be=?, phu_thu_phong_don=?, hinh_anh=?, gia_giam=?, nguoi_tao_id=?, so_dem=?, han_chot_dat_ve=?, chinh_sach_tre_em=?, lich_trinh_tom_tat=? WHERE id=?";
+        String sql = "UPDATE Tour SET ten_tour=?, diem_den=?, mo_ta=?, gia_tour=?, so_ngay=?, ngay_khoi_hanh=?, trang_thai=?, dich_vu_bao_gom=?, dich_vu_khong_bao_gom=?, phu_thu=?, chinh_sach_huy=?, thu_vien_media=?, phuong_tien=?, hang_sao_khach_san=?, loai_tour=?, hien_thi_hero=?, thu_tu_hero=?, noi_bat=?, diem_khoi_hanh=?, dia_diem_tap_trung=?, thong_tin_khach_san=?, cb_di_ma=?, cb_di_gio_di=?, cb_di_gio_den=?, cb_ve_ma=?, cb_ve_gio_di=?, cb_ve_gio_den=?, gia_tre_em=?, gia_em_be=?, phu_thu_phong_don=?, hinh_anh=?, gia_giam=?, nguoi_tao_id=?, so_dem=?, han_chot_dat_ve=?, chinh_sach_tre_em=?, lich_trinh_tom_tat=?, ma_tour=?, tong_so_cho=?, so_cho_con_lai=? WHERE id=?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, tour.getTenTour());
@@ -335,32 +336,51 @@ public class TourDAO {
             ps.setInt(14, tour.getHangSaoKhachSan());
             ps.setString(15, tour.getLoaiTour());
             ps.setBoolean(16, tour.isHienThiHero());
-            ps.setBoolean(17, tour.isNoiBat());
-            ps.setString(18, tour.getDiemKhoiHanh());
-            ps.setString(19, tour.getDiaDiemTapTrung());
-            ps.setString(20, tour.getThongTinKhachSan());
-            ps.setString(21, tour.getCbDiMa());
-            ps.setString(22, tour.getCbDiGioDi());
-            ps.setString(23, tour.getCbDiGioDen());
-            ps.setString(24, tour.getCbVeMa());
-            ps.setString(25, tour.getCbVeGioDi());
-            ps.setString(26, tour.getCbVeGioDen());
-            ps.setBigDecimal(27, tour.getGiaTreEm() != null ? tour.getGiaTreEm() : java.math.BigDecimal.ZERO);
-            ps.setBigDecimal(28, tour.getGiaEmBe() != null ? tour.getGiaEmBe() : java.math.BigDecimal.ZERO);
-            ps.setBigDecimal(29, tour.getPhuThuPhongDon() != null ? tour.getPhuThuPhongDon() : java.math.BigDecimal.ZERO);
-            ps.setString(30, tour.getHinhAnh());
-            ps.setBigDecimal(31, tour.getGiaGiam());
+            ps.setInt(17, tour.getThuTuHero());
+            ps.setBoolean(18, tour.isNoiBat());
+            ps.setString(19, tour.getDiemKhoiHanh());
+            ps.setString(20, tour.getDiaDiemTapTrung());
+            ps.setString(21, tour.getThongTinKhachSan());
+            ps.setString(22, tour.getCbDiMa());
+            ps.setString(23, tour.getCbDiGioDi());
+            ps.setString(24, tour.getCbDiGioDen());
+            ps.setString(25, tour.getCbVeMa());
+            ps.setString(26, tour.getCbVeGioDi());
+            ps.setString(27, tour.getCbVeGioDen());
+            ps.setBigDecimal(28, tour.getGiaTreEm() != null ? tour.getGiaTreEm() : java.math.BigDecimal.ZERO);
+            ps.setBigDecimal(29, tour.getGiaEmBe() != null ? tour.getGiaEmBe() : java.math.BigDecimal.ZERO);
+            ps.setBigDecimal(30, tour.getPhuThuPhongDon() != null ? tour.getPhuThuPhongDon() : java.math.BigDecimal.ZERO);
+            ps.setString(31, tour.getHinhAnh());
+            ps.setBigDecimal(32, tour.getGiaGiam());
             if (tour.getNguoiTaoId() != null) {
-                ps.setInt(32, tour.getNguoiTaoId());
+                ps.setInt(33, tour.getNguoiTaoId());
             } else {
-                ps.setNull(32, java.sql.Types.INTEGER);
+                ps.setNull(33, java.sql.Types.INTEGER);
             }
-            ps.setInt(33, tour.getSoDem());
-            ps.setTimestamp(34, tour.getHanChotDatVe());
-            ps.setString(35, tour.getChinhSachTreEm());
-            ps.setString(36, tour.getLichTrinhTomTat());
-            ps.setInt(37, tour.getId());
-            return ps.executeUpdate() > 0;
+            ps.setInt(34, tour.getSoDem());
+            ps.setTimestamp(35, tour.getHanChotDatVe());
+            ps.setString(36, tour.getChinhSachTreEm());
+            ps.setString(37, tour.getLichTrinhTomTat());
+            ps.setString(38, tour.getMaTour());
+            ps.setInt(39, tour.getTongSoCho());
+            ps.setInt(40, tour.getSoChoConLai());
+            ps.setInt(41, tour.getId());
+            boolean success = ps.executeUpdate() > 0;
+            if (success && tour.getMaTour() != null) {
+                // Đồng bộ hinh_anh, thu_vien_media, hien_thi_hero, thu_tu_hero, noi_bat cho tất cả các bản ghi có cùng ma_tour
+                String syncSql = "UPDATE Tour SET hinh_anh=?, thu_vien_media=?, hien_thi_hero=?, thu_tu_hero=?, noi_bat=? WHERE ma_tour=? AND id != ?";
+                try (PreparedStatement psSync = conn.prepareStatement(syncSql)) {
+                    psSync.setString(1, tour.getHinhAnh());
+                    psSync.setString(2, tour.getThuVienMedia());
+                    psSync.setBoolean(3, tour.isHienThiHero());
+                    psSync.setInt(4, tour.getThuTuHero());
+                    psSync.setBoolean(5, tour.isNoiBat());
+                    psSync.setString(6, tour.getMaTour());
+                    psSync.setInt(7, tour.getId());
+                    psSync.executeUpdate();
+                }
+            }
+            return success;
         } catch (SQLException e) { e.printStackTrace(); }
         return false;
     }
@@ -401,8 +421,16 @@ public class TourDAO {
         tour.setHangSaoKhachSan(rs.getInt("hang_sao_khach_san"));
         tour.setLoaiTour(rs.getString("loai_tour"));
         try { tour.setHienThiHero(rs.getBoolean("hien_thi_hero")); } catch (SQLException e) {}
+        try { tour.setThuTuHero(rs.getInt("thu_tu_hero")); } catch (SQLException e) {}
         try { tour.setNoiBat(rs.getBoolean("noi_bat")); } catch (SQLException e) {}
-        try { tour.setNguoiTaoId(rs.getInt("nguoi_tao_id")); } catch (SQLException e) {}
+        try { 
+            int nguoiTaoId = rs.getInt("nguoi_tao_id");
+            if (!rs.wasNull()) {
+                tour.setNguoiTaoId(nguoiTaoId);
+            } else {
+                tour.setNguoiTaoId(null);
+            }
+        } catch (SQLException e) {}
         try {
             tour.setDiemKhoiHanh(rs.getString("diem_khoi_hanh"));
             tour.setDiaDiemTapTrung(rs.getString("dia_diem_tap_trung"));

@@ -221,6 +221,12 @@ public class AdminTourServlet extends HttpServlet {
             tour.setCbVeGioDen(request.getParameter("cbVeGioDen"));
             
             tour.setHienThiHero(request.getParameter("hienThiHero") != null);
+            String thuTuHeroStr = request.getParameter("thuTuHero");
+            if (thuTuHeroStr != null && !thuTuHeroStr.trim().isEmpty()) {
+                tour.setThuTuHero(Integer.parseInt(thuTuHeroStr));
+            } else {
+                tour.setThuTuHero(0);
+            }
             tour.setNoiBat(request.getParameter("noiBat") != null);
             
             String giaStr = request.getParameter("giaTour");
@@ -340,6 +346,12 @@ public class AdminTourServlet extends HttpServlet {
             }
             
             if (isUpdate) {
+                Tour oldTourState = tourDAO.getTourById(tour.getId());
+                if (oldTourState != null) {
+                    int diff = tour.getTongSoCho() - oldTourState.getTongSoCho();
+                    int newSoChoConLai = oldTourState.getSoChoConLai() + diff;
+                    tour.setSoChoConLai(newSoChoConLai >= 0 ? newSoChoConLai : 0);
+                }
                 tourDAO.updateTour(tour);
                 com.tourbooking.dao.AuditLogDAO.logActivity(currentUser.getId(), currentUser.getVaiTro(), "Cập Nhật Tour", "Cập nhật tour ID: " + tour.getId(), request.getRemoteAddr());
                 
